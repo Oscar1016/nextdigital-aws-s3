@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MiTienda - Pedidos y Seguimiento</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Animación sencilla para avisos en pantalla */
+        .aviso-anim {
+            animation: subir 0.25s ease-out;
+        }
+        @keyframes subir {
+            from { transform: translateY(12px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Cabecera -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 bg-indigo-600 text-white rounded-xl flex items-center justify-center font-bold text-lg">
+                    M
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold text-slate-900 leading-tight">MiTienda</h1>
+                    <p class="text-xs text-slate-500">Pedidos y seguimiento</p>
+                </div>
+            </div>
+            <nav class="flex items-center gap-3 text-sm font-medium">
+                <a href="#catalogo" class="text-slate-600 hover:text-indigo-600 px-2 py-1 rounded-lg">Catálogo</a>
+                <a href="#mis-pedidos" class="text-slate-600 hover:text-indigo-600 px-2 py-1 rounded-lg flex items-center gap-1.5">
+                    Mis Pedidos
+                    <span id="contador-pedidos" class="bg-indigo-100 text-indigo-700 text-xs font-semibold px-2 py-0.5 rounded-full">0</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Contenido principal -->
+    <main class="max-w-6xl w-full mx-auto px-4 py-8 flex-1 space-y-12">
+
+        <!-- Sección 1: Catálogo y Carrito -->
+        <section id="catalogo" class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+
+            <!-- Catálogo de productos -->
+            <div class="lg:col-span-2 space-y-4">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">Catálogo de Productos</h2>
+                    <p class="text-sm text-slate-500">Añade los productos que quieras a tu carrito.</p>
+                </div>
+                <div id="lista-productos" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+            </div>
+
+            <!-- Carrito lateral -->
+            <aside class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 lg:sticky lg:top-24 space-y-5">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <h2 class="text-lg font-bold text-slate-900">🛒 Carrito</h2>
+                    <span id="contador-carrito" class="text-xs font-semibold bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full">0 artículos</span>
+                </div>
+
+                <!-- Artículos del carrito -->
+                <div id="lista-carrito" class="space-y-3 max-h-64 overflow-y-auto"></div>
+
+                <!-- Total -->
+                <div class="border-t border-slate-100 pt-4 flex items-center justify-between">
+                    <span class="text-sm font-medium text-slate-500">Total</span>
+                    <span id="total-carrito" class="text-2xl font-bold text-slate-900">0,00 €</span>
+                </div>
+
+                <!-- Formulario de creación de pedido -->
+                <form id="form-pedido" class="space-y-3">
+                    <div>
+                        <label for="nombre-cliente" class="block text-xs font-semibold text-slate-600 uppercase mb-1">
+                            Nombre del cliente
+                        </label>
+                        <input
+                            type="text"
+                            id="nombre-cliente"
+                            placeholder="Ej. Carlos Ruiz"
+                            class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white"
+                            required
+                        >
+                    </div>
+                    <button
+                        type="submit"
+                        id="btn-crear-pedido"
+                        class="w-full py-3 px-4 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold text-sm rounded-xl transition cursor-pointer"
+                    >
+                        Crear pedido
+                    </button>
+                </form>
+            </aside>
+        </section>
+
+        <hr class="border-slate-200">
+
+        <!-- Sección 2: Mis Pedidos -->
+        <section id="mis-pedidos" class="space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">Mis Pedidos</h2>
+                    <p class="text-sm text-slate-500">Consulta el estado de cada pedido y avanza su progreso.</p>
+                </div>
+                <!-- Filtros por estado -->
+                <div id="filtros-estado" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <!-- Tarjetas de pedidos -->
+            <div id="lista-pedidos" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+        </section>
+
+    </main>
+
+    <!-- Pie de página -->
+    <footer class="bg-white border-t border-slate-200 mt-12">
+        <div class="max-w-6xl mx-auto px-4 py-5 text-center text-xs text-slate-400">
+            MiTienda — Datos en memoria (al recargar la página se borra todo).
+        </div>
+    </footer>
+
+    <!-- Contenedor para avisos flotantes -->
+    <div id="avisos" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        // ==========================================
+        // 1. DATOS INICIALES EN MEMORIA
+        // ==========================================
+
+        const PRODUCTOS = [
+            { id: 1, nombre: 'Camiseta Básica', precio: 15.00, emoji: '👕' },
+            { id: 2, nombre: 'Zapatillas Urbanas', precio: 54.90, emoji: '👟' },
+            { id: 3, nombre: 'Mochila Diaria', precio: 32.50, emoji: '🎒' },
+            { id: 4, nombre: 'Auriculares', precio: 29.99, emoji: '🎧' },
+            { id: 5, nombre: 'Botella Térmica', precio: 18.00, emoji: '🥤' },
+            { id: 6, nombre: 'Gorra Clásica', precio: 12.50, emoji: '🧢' }
+        ];
+
+        const ESTADOS = ['Pendiente', 'En preparación', 'Enviado', 'Entregado'];
+
+        const ESTILOS_ESTADO = {
+            'Pendiente': { etiqueta: 'bg-amber-100 text-amber-800', barra: 'bg-amber-500', progreso: 25 },
+            'En preparación': { etiqueta: 'bg-blue-100 text-blue-800', barra: 'bg-blue-500', progreso: 50 },
+            'Enviado': { etiqueta: 'bg-purple-100 text-purple-800', barra: 'bg-purple-500', progreso: 75 },
+            'Entregado': { etiqueta: 'bg-emerald-100 text-emerald-800', barra: 'bg-emerald-500', progreso: 100 }
+        };
+
+        // Carrito actual en memoria
+        let carrito = [];
+
+        // Filtro activo en "Mis Pedidos"
+        let filtroActivo = 'Todos';
+
+        // Contador correlativo para nuevos pedidos
+        let siguienteId = 1001;
+
+        // Pedidos en memoria (empieza vacío)
+        let pedidos = [];
+
+        // ==========================================
+        // 2. FUNCIONES DE UTILIDAD
+        // ==========================================
+
+        function formatoEuro(cantidad) {
+            return cantidad.toFixed(2).replace('.', ',') + ' €';
+        }
+
+        function mostrarAviso(texto, esError) {
+            const contenedor = document.getElementById('avisos');
+            const div = document.createElement('div');
+            div.className = 'aviso-anim px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white ' +
+                (esError ? 'bg-rose-600' : 'bg-slate-900');
+            div.textContent = texto;
+            contenedor.appendChild(div);
+
+            setTimeout(function () {
+                div.remove();
+            }, 2500);
+        }
+
+        // ==========================================
+        // 3. RENDERIZADO DE LA INTERFAZ
+        // ==========================================
+
+        function pintarProductos() {
+            const contenedor = document.getElementById('lista-productos');
+            contenedor.innerHTML = PRODUCTOS.map(function (p) {
+                return `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-4 flex items-center justify-between gap-4 shadow-sm">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center text-2xl">
+                                ${p.emoji}
+                            </div>
+                            <div>
+                                <h3 class="font-semibold text-slate-900 text-sm">${p.nombre}</h3>
+                                <p class="text-indigo-600 font-bold text-sm mt-0.5">${formatoEuro(p.precio)}</p>
+                            </div>
+                        </div>
+                        <button
+                            onclick="anadirAlCarrito(${p.id})"
+                            class="px-3.5 py-2 bg-slate-900 hover:bg-indigo-600 text-white text-xs font-semibold rounded-xl transition cursor-pointer"
+                        >
+                            Añadir
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function pintarCarrito() {
+            const contenedor = document.getElementById('lista-carrito');
+            const contador = document.getElementById('contador-carrito');
+            const totalEl = document.getElementById('total-carrito');
+            const btnCrear = document.getElementById('btn-crear-pedido');
+
+            const totalArticulos = carrito.reduce(function (acc, item) { return acc + item.cantidad; }, 0);
+            const totalPrecio = carrito.reduce(function (acc, item) { return acc + (item.precio * item.cantidad); }, 0);
+
+            contador.textContent = totalArticulos + (totalArticulos === 1 ? ' artículo' : ' artículos');
+            totalEl.textContent = formatoEuro(totalPrecio);
+            btnCrear.disabled = carrito.length === 0;
+
+            if (carrito.length === 0) {
+                contenedor.innerHTML = '<p class="text-sm text-slate-400 text-center py-6">Tu carrito está vacío.</p>';
+                return;
+            }
+
+            contenedor.innerHTML = carrito.map(function (item) {
+                return `
+                    <div class="flex items-center justify-between gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                        <div class="min-w-0">
+                            <p class="text-sm font-medium text-slate-800 truncate">${item.emoji} ${item.nombre}</p>
+                            <p class="text-xs text-slate-500">${formatoEuro(item.precio * item.cantidad)}</p>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="cambiarCantidad(${item.id}, -1)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-bold text-sm cursor-pointer">-</button>
+                            <span class="w-6 text-center text-sm font-semibold">${item.cantidad}</span>
+                            <button onclick="cambiarCantidad(${item.id}, 1)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-bold text-sm cursor-pointer">+</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function pintarFiltros() {
+            const contenedor = document.getElementById('filtros-estado');
+            const opciones = ['Todos'].concat(ESTADOS);
+
+            contenedor.innerHTML = opciones.map(function (estado) {
+                const activo = filtroActivo === estado;
+                const clases = activo
+                    ? 'bg-indigo-600 text-white border-indigo-600'
+                    : 'bg-white text-slate-600 border-slate-200 hover:border-indigo-300';
+
+                return `
+                    <button
+                        onclick="cambiarFiltro('${estado}')"
+                        class="px-3 py-1.5 text-xs font-semibold rounded-xl border transition cursor-pointer ${clases}"
+                    >
+                        ${estado}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function pintarPedidos() {
+            const contenedor = document.getElementById('lista-pedidos');
+            const contadorNav = document.getElementById('contador-pedidos');
+            contadorNav.textContent = pedidos.length;
+
+            const filtrados = filtroActivo === 'Todos'
+                ? pedidos
+                : pedidos.filter(function (p) { return p.estado === filtroActivo; });
+
+            if (pedidos.length === 0) {
+                contenedor.innerHTML = '<div class="md:col-span-2 bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-400">Todavía no hay pedidos creados. Añade productos al carrito para crear el primero.</div>';
+                return;
+            }
+
+            if (filtrados.length === 0) {
+                contenedor.innerHTML = '<div class="md:col-span-2 bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-400">No hay pedidos con este estado.</div>';
+                return;
+            }
+
+            contenedor.innerHTML = filtrados.map(function (pedido) {
+                const estilo = ESTILOS_ESTADO[pedido.estado];
+                const indiceEstado = ESTADOS.indexOf(pedido.estado);
+                const esEntregado = indiceEstado === ESTADOS.length - 1;
+                const siguienteEstado = esEntregado ? '' : ESTADOS[indiceEstado + 1];
+
+                const resumenProductos = pedido.items.map(function (item) {
+                    return `<li class="flex justify-between text-xs text-slate-600">
+                                <span>${item.cantidad}x ${item.nombre}</span>
+                                <span class="font-medium">${formatoEuro(item.precio * item.cantidad)}</span>
+                            </li>`;
+                }).join('');
+
+                return `
+                    <article class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-4">
+                        <div class="space-y-4">
+                            <!-- Cabecera de tarjeta -->
+                            <div class="flex items-start justify-between gap-2">
+                                <div>
+                                    <span class="text-xs font-bold text-indigo-600">${pedido.id}</span>
+                                    <h3 class="text-base font-bold text-slate-900">${pedido.cliente}</h3>
+                                    <p class="text-xs text-slate-400">Hora: ${pedido.hora}</p>
+                                </div>
+                                <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${estilo.etiqueta}">
+                                    ${pedido.estado}
+                                </span>
+                            </div>
+
+                            <!-- Barra de progreso -->
+                            <div class="space-y-1.5">
+                                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                                    <div class="h-full rounded-full transition-all duration-300 ${estilo.barra}" style="width: ${estilo.progreso}%"></div>
+                                </div>
+                                <div class="flex justify-between text-[10px] text-slate-400 font-medium">
+                                    <span>Pendiente</span>
+                                    <span>Preparación</span>
+                                    <span>Enviado</span>
+                                    <span>Entregado</span>
+                                </div>
+                            </div>
+
+                            <!-- Resumen de productos -->
+                            <ul class="bg-slate-50 rounded-xl p-3 space-y-1.5 border border-slate-100">
+                                ${resumenProductos}
+                            </ul>
+                        </div>
+
+                        <!-- Pie de tarjeta -->
+                        <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                            <div>
+                                <span class="text-xs text-slate-400 block">Total</span>
+                                <span class="text-lg font-bold text-slate-900">${formatoEuro(pedido.total)}</span>
+                            </div>
+                            ${esEntregado
+                                ? '<span class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-3 py-2 rounded-xl">✓ Completado</span>'
+                                : `<button onclick="avanzarEstado('${pedido.id}')" class="px-3.5 py-2 bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white text-xs font-semibold rounded-xl transition cursor-pointer">
+                                        Pasar a "${siguienteEstado}" →
+                                   </button>`
+                            }
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // ==========================================
+        // 4. ACCIONES DEL USUARIO
+        // ==========================================
+
+        function anadirAlCarrito(idProducto) {
+            const producto = PRODUCTOS.find(function (p) { return p.id === idProducto; });
+            if (!producto) return;
+
+            const existente = carrito.find(function (item) { return item.id === idProducto; });
+            if (existente) {
+                existente.cantidad += 1;
+            } else {
+                carrito.push({
+                    id: producto.id,
+                    nombre: producto.nombre,
+                    precio: producto.precio,
+                    emoji: producto.emoji,
+                    cantidad: 1
+                });
+            }
+            pintarCarrito();
+        }
+
+        function cambiarCantidad(idProducto, delta) {
+            const item = carrito.find(function (i) { return i.id === idProducto; });
+            if (!item) return;
+
+            item.cantidad += delta;
+            if (item.cantidad <= 0) {
+                carrito = carrito.filter(function (i) { return i.id !== idProducto; });
+            }
+            pintarCarrito();
+        }
+
+        function cambiarFiltro(nuevoFiltro) {
+            filtroActivo = nuevoFiltro;
+            pintarFiltros();
+            pintarPedidos();
+        }
+
+        function avanzarEstado(idPedido) {
+            const pedido = pedidos.find(function (p) { return p.id === idPedido; });
+            if (!pedido) return;
+
+            const indice = ESTADOS.indexOf(pedido.estado);
+            if (indice < ESTADOS.length - 1) {
+                pedido.estado = ESTADOS[indice + 1];
+                pintarPedidos();
+                mostrarAviso('Pedido ' + pedido.id + ' actualizado a "' + pedido.estado + '"');
+            }
+        }
+
+        // Crear nuevo pedido al enviar el formulario
+        document.getElementById('form-pedido').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            if (carrito.length === 0) {
+                mostrarAviso('Añade al menos un producto al carrito.', true);
+                return;
+            }
+
+            const inputNombre = document.getElementById('nombre-cliente');
+            const nombreCliente = inputNombre.value.trim();
+
+            if (!nombreCliente) {
+                mostrarAviso('Escribe el nombre del cliente.', true);
+                return;
+            }
+
+            const ahora = new Date();
+            const hora = ahora.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+            const total = carrito.reduce(function (acc, item) { return acc + (item.precio * item.cantidad); }, 0);
+
+            const nuevoPedido = {
+                id: '#PED-' + siguienteId++,
+                cliente: nombreCliente,
+                hora: hora,
+                estado: 'Pendiente',
+                total: total,
+                items: carrito.map(function (item) {
+                    return { nombre: item.nombre, cantidad: item.cantidad, precio: item.precio };
+                })
+            };
+
+            pedidos.unshift(nuevoPedido);
+            carrito = [];
+            inputNombre.value = '';
+            filtroActivo = 'Todos';
+
+            pintarCarrito();
+            pintarFiltros();
+            pintarPedidos();
+            mostrarAviso('Pedido ' + nuevoPedido.id + ' creado correctamente.');
+        });
+
+        // Inicializar la página
+        pintarProductos();
+        pintarCarrito();
+        pintarFiltros();
+        pintarPedidos();
+    </script>
+</body>
+</html>
